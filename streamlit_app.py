@@ -1,7 +1,13 @@
 
 import streamlit as st
 import random
+import html
 import streamlit.components.v1 as components
+from supabase import create_client
+
+# ==========================================
+# CONFIGURATION
+# ==========================================
 
 st.set_page_config(
     page_title="Winter Show 2026 ❄️",
@@ -9,31 +15,61 @@ st.set_page_config(
     layout="centered"
 )
 
-# ---------------- DESIGN ----------------
+# DATABASE CONNECTION
+@st.cache_resource
+def connect_database():
+    return create_client(
+        st.secrets["SUPABASE_URL"],
+        st.secrets["SUPABASE_KEY"]
+    )
+
+try:
+    supabase = connect_database()
+    database_connected = True
+except Exception:
+    supabase = None
+    database_connected = False
+
+# ==========================================
+# DESIGN
+# ==========================================
 
 st.markdown("""
 <style>
+
 .stApp {
-    background: linear-gradient(180deg, #071A36, #123B63, #DCEEFF);
-    color: white;
+    background: linear-gradient(
+        180deg,
+        #071A36,
+        #123B63,
+        #DCEEFF
+    );
 }
+
 h1, h2, h3, p, label {
     color: white !important;
 }
+
 .main-title {
     text-align:center;
-    font-size:42px;
+    font-size:38px;
     font-weight:900;
-    color:#FFFFFF;
+    color:white;
     text-shadow:0 0 20px #8DD8FF;
 }
+
 .subtitle {
     text-align:center;
     color:#D6EDFF;
     font-size:18px;
 }
+
 .winter-card {
-    background:linear-gradient(135deg,#EAF6FF,#FFFFFF);
+    background:linear-gradient(
+        135deg,
+        #EAF6FF,
+        #FFFFFF
+    );
     color:#123B63;
     padding:25px;
     border-radius:22px;
@@ -42,317 +78,475 @@ h1, h2, h3, p, label {
     box-shadow:0 5px 20px #001B3B;
     margin:15px 0;
 }
-.winter-card h2, .winter-card p {
+
+.winter-card h2,
+.winter-card h3,
+.winter-card p {
     color:#123B63 !important;
 }
+
 .stButton button {
-    background:linear-gradient(90deg,#B7E5FF,#FFFFFF);
+    background:linear-gradient(
+        90deg,
+        #B7E5FF,
+        #FFFFFF
+    );
     color:#123B63;
     border-radius:15px;
     border:2px solid #A7DFFF;
     font-weight:bold;
     width:100%;
+    padding:10px;
 }
+
 .stButton button:hover {
     background:#80CFFF;
     color:#071A36;
 }
+
+.tree-title {
+    text-align:center;
+    color:#D9F3E1;
+    font-size:26px;
+    font-weight:bold;
+}
+
+.tree-background {
+    background:linear-gradient(
+        180deg,
+        #102C32,
+        #163F37
+    );
+    border-radius:22px;
+    padding:20px 8px;
+    margin-top:15px;
+}
+
+.wish-card {
+    background:linear-gradient(
+        135deg,
+        #245746,
+        #38785A
+    );
+    border:2px solid #A9D8B5;
+    color:white;
+    border-radius:18px;
+    padding:15px;
+    text-align:center;
+    margin:auto;
+    margin-bottom:12px;
+    box-shadow:0 4px 12px #071A36;
+    word-wrap:break-word;
+}
+
+.wish-text {
+    font-size:16px;
+    color:#F0FFF3;
+}
+
+.footer {
+    text-align:center;
+    color:white;
+    padding:15px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# Efek bore
+# ==========================================
+# SNOW EFFECT
+# ==========================================
+
 components.html("""
-<div id="snow" style="position:fixed;top:0;left:0;
-width:100%;height:100%;pointer-events:none;z-index:9999;"></div>
+<div id="snow"></div>
+
 <script>
-const snow=document.getElementById("snow");
-for(let i=0;i<65;i++){
- let s=document.createElement("div");
- s.innerHTML="❄";
- s.style.position="absolute";
- s.style.left=Math.random()*100+"%";
- s.style.top=Math.random()*100+"%";
- s.style.color="white";
- s.style.opacity=Math.random();
- s.style.fontSize=(10+Math.random()*18)+"px";
- snow.appendChild(s);
+
+const snow = document.getElementById("snow");
+
+snow.style = `
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+pointer-events:none;
+z-index:9999;
+`;
+
+for(let i=0; i<70; i++){
+
+    let s = document.createElement("div");
+
+    s.innerHTML = "❄";
+
+    s.style.position = "absolute";
+    s.style.left = Math.random()*100 + "%";
+    s.style.top = Math.random()*100 + "%";
+    s.style.color = "white";
+    s.style.opacity = Math.random();
+    s.style.fontSize = (10+Math.random()*18) + "px";
+
+    snow.appendChild(s);
 }
+
 </script>
 """, height=0)
 
-# ---------------- HEADER ----------------
+# ==========================================
+# HEADER
+# ==========================================
 
 st.markdown("""
-<div class="main-title">❄️ WINTER SHOW 2026 ❄️</div>
-<div class="subtitle">✨ A Magical Winter Experience ✨</div>
-<p style="text-align:center">
+<div class="main-title">
+❄️ WINTER SHOW 2026 ❄️
+</div>
+
+<div class="subtitle">
+✨ A Magical Winter Experience ✨
+</div>
+
+<p style="text-align:center;color:white">
 Welcome to our winter wonderland! 💙
 </p>
 """, unsafe_allow_html=True)
 
 st.divider()
 
-# ---------------- MENU ----------------
+if not database_connected:
+    st.error(
+        "Lidhja me databazën dështoi. "
+        "Kontrolloni konfigurimin e Supabase."
+    )
+
+# ==========================================
+# NAVIGATION
+# ==========================================
 
 menu = st.radio(
-    "Zgjidhni eksperiencën tuaj:",
+    "Explore Our Winter World:",
     [
         "🏠 Home",
         "💌 Winter Message",
-        "☃️ Winter Quiz",
-        "🌟 Winter Wish Tree",
-        "🔮 Winter Fortune",
-        "📸 Winter Memories"
+        "🌟 Winter Wish Tree"
     ],
     horizontal=False
 )
 
-# ---------------- HOME ----------------
+# ==========================================
+# HOME
+# ==========================================
 
 if menu == "🏠 Home":
 
     st.markdown("""
     <div class="winter-card">
-    <h2>🎄 Welcome, Dear Guest! 🎄</h2>
-    <p>Një mbrëmje magjike, plot emocione,
-    buzëqeshje dhe surpriza ju pret!</p>
-    <h1>✨ Let the magic begin! ✨</h1>
+
+        <h2>🎄 Welcome, Dear Guest! 🎄</h2>
+
+        <p>
+        Një mbrëmje magjike, plot emocione,
+        buzëqeshje dhe surpriza ju pret!
+        </p>
+
+        <h2>✨ Let the Magic Begin! ✨</h2>
+
     </div>
     """, unsafe_allow_html=True)
 
-    st.info("Zgjidhni një nga aktivitetet më sipër dhe bëhuni pjesë e magjisë së dimrit!")
+    st.markdown("""
+    <div class="winter-card">
+
+        <h2>❄️ A Night to Remember ❄️</h2>
+
+        <p>
+        Le të ndajmë së bashku momente të bukura,
+        urime të ngrohta dhe dëshira për një vit
+        plot lumturi!
+        </p>
+
+        <h2>💙 Make Your Winter Wish! 💙</h2>
+
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.info(
+        "Zgjidhni Winter Message ose Winter Wish Tree "
+        "nga menuja për të filluar eksperiencën!"
+    )
 
     st.balloons()
 
-# ---------------- WINTER MESSAGE ----------------
+# ==========================================
+# WINTER MESSAGE
+# ==========================================
 
 elif menu == "💌 Winter Message":
 
     st.subheader("💌 A Special Message for You")
 
-    name = st.text_input("Shkruani emrin tuaj:")
+    st.write(
+        "Shkruani emrin tuaj dhe zbuloni mesazhin surprizë!"
+    )
+
+    name = st.text_input(
+        "Emri juaj:",
+        key="message_name"
+    )
 
     messages = [
+
         "Ti je një nga yjet që e bëjnë këtë mbrëmje të shkëlqejë! ✨",
+
         "Le të jetë ky dimër plot dashuri dhe momente të paharrueshme! ❄️",
+
         "Mos ndalo kurrë së ëndërruari. Magjia fillon me ty! 🌟",
+
         "Buzëqeshja jote është dhurata më e bukur e kësaj mbrëmjeje! 💙",
+
         "Urojmë që çdo dëshirë e zemrës tënde të bëhet realitet! 🎁",
-        "You are the magic of this winter! ☃️"
+
+        "You are the magic of this winter! ☃️",
+
+        "Qoftë ky vit një kapitull i ri me plot suksese dhe lumturi! 🌈",
+
+        "Magjia e dimrit bëhet më e bukur kur e ndajmë së bashku! 💫"
+
     ]
 
     if st.button("Open My Surprise 💙"):
+
         if name.strip():
+
             st.session_state.message = random.choice(messages)
+
             st.session_state.message_name = name.strip()
+
         else:
+
             st.warning("Ju lutem shkruani emrin!")
 
     if "message" in st.session_state:
-        st.markdown(f"""
-        <div class="winter-card">
-        <h2>❄️ Dear {st.session_state.message_name} ❄️</h2>
-        <h3>{st.session_state.message}</h3>
-        <p>With love, Winter Show 2026 💙</p>
-        </div>
-        """, unsafe_allow_html=True)
 
-# ---------------- WINTER QUIZ ----------------
+        safe_name = html.escape(
+            st.session_state.message_name
+        )
 
-elif menu == "☃️ Winter Quiz":
-
-    st.subheader("☃️ How Much Do You Know About Winter?")
-
-    questions = [
-        {
-            "q":"Cili është muaji i parë i dimrit?",
-            "options":["Dhjetor","Janar","Shkurt"],
-            "answer":"Dhjetor"
-        },
-        {
-            "q":"Cila është ngjyra më e lidhur me borën?",
-            "options":["E kuqe","E bardhë","E gjelbër"],
-            "answer":"E bardhë"
-        },
-        {
-            "q":"Cila kafshë lidhet shpesh me Polin e Veriut?",
-            "options":["Pinguini","Ariu polar","Luani"],
-            "answer":"Ariu polar"
-        },
-        {
-            "q":"Në cilën stinë festohet Krishtlindja?",
-            "options":["Pranverë","Verë","Dimër"],
-            "answer":"Dimër"
-        },
-        {
-            "q":"Çfarë formon uji kur ngrin?",
-            "options":["Akull","Avull","Rërë"],
-            "answer":"Akull"
-        }
-    ]
-
-    if "quiz_submitted" not in st.session_state:
-        st.session_state.quiz_submitted = False
-
-    with st.form("winter_quiz"):
-        player = st.text_input("Emri juaj:")
-
-        answers = []
-
-        for i, q in enumerate(questions):
-            st.markdown(f"**{i+1}. {q['q']}**")
-            ans = st.radio(
-                "Zgjidhni përgjigjen:",
-                q["options"],
-                key=f"question_{i}"
-            )
-            answers.append(ans)
-
-        submit = st.form_submit_button("Submit My Answers ☃️")
-
-    if submit:
-        if not player.strip():
-            st.warning("Shkruani emrin tuaj!")
-        else:
-            score = sum(
-                answers[i] == questions[i]["answer"]
-                for i in range(len(questions))
-            )
-
-            st.session_state.quiz_submitted = True
-            st.session_state.quiz_score = score
-            st.session_state.quiz_player = player
-
-    if st.session_state.quiz_submitted:
-        score = st.session_state.quiz_score
+        safe_message = html.escape(
+            st.session_state.message
+        )
 
         st.markdown(f"""
         <div class="winter-card">
-        <h2>🎉 Congratulations {st.session_state.quiz_player}!</h2>
-        <h1>{score}/5 ⭐</h1>
-        <h3>{"Winter Champion! 🏆" if score==5 else "Well Done! ❄️"}</h3>
-        <p>Thank you for playing!</p>
+
+            <h2>❄️ Dear {safe_name} ❄️</h2>
+
+            <h3>{safe_message}</h3>
+
+            <p>
+            With love, Winter Show 2026 💙
+            </p>
+
         </div>
         """, unsafe_allow_html=True)
 
-        if st.button("Play Again 🔄"):
-            st.session_state.quiz_submitted = False
-            st.rerun()
+        st.snow()
 
-# ---------------- WISH TREE ----------------
+# ==========================================
+# WINTER WISH TREE
+# ==========================================
 
 elif menu == "🌟 Winter Wish Tree":
 
-    st.subheader("🌟 Make a Winter Wish")
+    st.markdown("""
+    <div class="tree-title">
+        🌟 OUR WINTER WISH TREE 🌟
+    </div>
 
-    st.write("Çdo dëshirë është një yll që ndriçon këtë mbrëmje!")
+    <p style="text-align:center;color:white">
+        Every wish makes our tree brighter! 💙
+    </p>
+    """, unsafe_allow_html=True)
 
-    wish_name = st.text_input("Emri juaj:", key="wish_name")
+    st.subheader("✨ Add Your Wish")
+
+    guest_name = st.text_input(
+        "Shkruani emrin tuaj:",
+        key="wish_guest_name"
+    )
 
     wish = st.text_area(
-        "Cila është dëshira juaj për vitin e ri?",
+        "Shkruani dëshirën ose urimin tuaj:",
+        placeholder="My wish for this winter is...",
+        max_chars=500,
         key="wish_text"
     )
 
-    if st.button("Add My Wish 🌟"):
-        if wish_name.strip() and wish.strip():
-            if "wishes" not in st.session_state:
-                st.session_state.wishes = []
+    if st.button("Add My Wish to the Tree 🌲"):
 
-            st.session_state.wishes.append({
-                "name": wish_name.strip(),
-                "wish": wish.strip()
-            })
+        if not database_connected:
 
-            st.success("Dëshira juaj u shtua në pemën tonë magjike! 💙")
+            st.error("Databaza nuk është e disponueshme.")
+
+        elif not guest_name.strip() or not wish.strip():
+
+            st.warning(
+                "Ju lutem plotësoni emrin dhe dëshirën!"
+            )
+
+        elif len(guest_name.strip()) > 60:
+
+            st.warning("Emri është shumë i gjatë.")
+
         else:
-            st.warning("Plotësoni emrin dhe dëshirën!")
+
+            try:
+
+                supabase.table("winter_wishes").insert({
+
+                    "guest_name": guest_name.strip(),
+
+                    "wish": wish.strip()
+
+                }).execute()
+
+                st.success(
+                    "Dëshira juaj u shtua në pemën magjike! 💙"
+                )
+
+                st.session_state.wish_text = ""
+
+                st.rerun()
+
+            except Exception:
+
+                st.error(
+                    "Dëshira nuk u ruajt. Ju lutem provoni përsëri."
+                )
 
     st.divider()
-    st.subheader("✨ Our Winter Wish Tree ✨")
 
-    for item in st.session_state.get("wishes", []):
-        st.markdown(f"""
-        <div class="winter-card">
-        <h3>⭐ {item['name']} ⭐</h3>
-        <p>{item['wish']}</p>
+    # TREE DISPLAY
+
+    st.markdown("""
+    <div class="tree-background">
+
+        <div class="tree-title">
+            ⭐ OUR MAGICAL TREE ⭐
         </div>
-        """, unsafe_allow_html=True)
 
-# ---------------- WINTER FORTUNE ----------------
+        <p style="text-align:center;color:white">
+            A tree full of dreams and beautiful wishes!
+        </p>
 
-elif menu == "🔮 Winter Fortune":
+    """, unsafe_allow_html=True)
 
-    st.subheader("🔮 Discover Your Winter Fortune")
+    if database_connected:
 
-    fortunes = [
-        "Një surprizë e bukur po vjen drejt teje! 🎁",
-        "Ky vit do të të sjellë mundësi të reja! 🌟",
-        "Një ëndërr e madhe pret të realizohet! 💙",
-        "Do të takosh njerëz që do të të frymëzojnë! ❄️",
-        "Mos ki frikë të ndjekësh pasionin tënd! ✨",
-        "Lumturia gjendet në momentet e vogla! ☃️",
-        "Një aventurë e paharrueshme të pret! 🌈"
-    ]
+        try:
 
-    if st.button("Reveal My Fortune ✨"):
-        st.session_state.fortune = random.choice(fortunes)
+            response = (
+                supabase.table("winter_wishes")
+                .select("id, wish")
+                .order("created_at", desc=False)
+                .execute()
+            )
 
-    if "fortune" in st.session_state:
-        st.markdown(f"""
-        <div class="winter-card">
-        <h1>🔮 YOUR WINTER FORTUNE 🔮</h1>
-        <h2>{st.session_state.fortune}</h2>
-        </div>
-        """, unsafe_allow_html=True)
+            wishes = response.data
 
-# ---------------- WINTER MEMORIES ----------------
+            if not wishes:
 
-elif menu == "📸 Winter Memories":
+                st.markdown("""
+                <p style="text-align:center;color:white">
+                    🌲 Be the first to add a wish!
+                </p>
+                """, unsafe_allow_html=True)
 
-    st.subheader("📸 Leave a Winter Memory")
+            else:
 
-    memory_name = st.text_input("Emri juaj:", key="memory_name")
+                st.markdown("""
+                <div style="
+                    text-align:center;
+                    font-size:35px;
+                    color:white;
+                ">
+                    ⭐
+                </div>
+                """, unsafe_allow_html=True)
 
-    memory = st.text_area(
-        "Shkruani një dedikim ose kujtim nga kjo mbrëmje:",
-        key="memory_text"
-    )
+                for i, item in enumerate(wishes):
 
-    if st.button("Share My Memory 💙"):
-        if memory_name.strip() and memory.strip():
+                    width = min(96, 45 + i * 5)
 
-            if "memories" not in st.session_state:
-                st.session_state.memories = []
+                    safe_wish = html.escape(
+                        item["wish"]
+                    )
 
-            st.session_state.memories.append({
-                "name":memory_name.strip(),
-                "text":memory.strip()
-            })
+                    st.markdown(f"""
 
-            st.success("Faleminderit që ndatë kujtimin tuaj! 💙")
-        else:
-            st.warning("Plotësoni të dyja fushat!")
+                    <div class="wish-card"
+                         style="width:{width}%">
 
-    st.divider()
-    st.subheader("💙 Memories of Our Winter Show")
+                        <div class="wish-text">
+                            ❄️ {safe_wish} ❄️
+                        </div>
 
-    for item in st.session_state.get("memories", []):
-        st.markdown(f"""
-        <div class="winter-card">
-        <h3>💌 {item['name']}</h3>
-        <p>{item['text']}</p>
-        </div>
-        """, unsafe_allow_html=True)
+                        <div style="
+                            color:#D9F3E1;
+                            margin-top:7px;
+                        ">
+                            ✨
+                        </div>
 
-# ---------------- FOOTER ----------------
+                    </div>
+
+                    """, unsafe_allow_html=True)
+
+                st.markdown("""
+                <div style="
+                    text-align:center;
+                    font-size:50px;
+                ">
+                    🌲
+                </div>
+                """, unsafe_allow_html=True)
+
+                st.markdown(f"""
+                <p style="
+                    text-align:center;
+                    color:white;
+                ">
+                    {len(wishes)} beautiful wishes! 💙
+                </p>
+                """, unsafe_allow_html=True)
+
+        except Exception:
+
+            st.error(
+                "Nuk mund të ngarkohen dëshirat nga databaza."
+            )
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+# ==========================================
+# FOOTER
+# ==========================================
 
 st.divider()
 
 st.markdown("""
-<p style="text-align:center">
-❄️ Made with ❤️ by the Coding Club ❄️<br>
-WINTER SHOW 2026<br>
+<div class="footer">
+
+❄️ Made with ❤️ by the Coding Club ❄️
+
+<br>
+
+WINTER SHOW 2026
+
+<br>
+
 ✨ Let the magic stay with us! ✨
-</p>
+
+</div>
 """, unsafe_allow_html=True)
+
