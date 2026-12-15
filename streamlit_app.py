@@ -2,7 +2,6 @@
 import streamlit as st
 import random
 import html
-import requests
 import streamlit.components.v1 as components
 
 # ==========================================
@@ -16,64 +15,11 @@ st.set_page_config(
 )
 
 # ==========================================
-# DATABASE CONNECTION - SUPABASE REST API
+# SESSION STORAGE
 # ==========================================
 
-try:
-    SUPABASE_URL = st.secrets["SUPABASE_URL"].rstrip("/")
-    SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
-
-    HEADERS = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
-        "Content-Type": "application/json",
-        "Prefer": "return=minimal"
-    }
-
-    DATABASE_URL = f"{SUPABASE_URL}/rest/v1/winter_wishes"
-
-    database_connected = True
-
-except Exception:
-    database_connected = False
-    DATABASE_URL = ""
-    HEADERS = {}
-
-# ==========================================
-# DATABASE FUNCTIONS
-# ==========================================
-
-def save_wish(name, wish):
-
-    response = requests.post(
-        DATABASE_URL,
-        headers=HEADERS,
-        json={
-            "guest_name": name,
-            "wish": wish
-        },
-        timeout=15
-    )
-
-    response.raise_for_status()
-    return True
-
-
-def get_wishes():
-
-    response = requests.get(
-        DATABASE_URL,
-        headers=HEADERS,
-        params={
-            "select": "id,wish",
-            "order": "created_at.asc"
-        },
-        timeout=15
-    )
-
-    response.raise_for_status()
-    return response.json()
-
+if "wishes" not in st.session_state:
+    st.session_state.wishes = []
 
 # ==========================================
 # DESIGN
@@ -110,7 +56,11 @@ h1, h2, h3, p, label {
 }
 
 .winter-card {
-    background:linear-gradient(135deg,#EAF6FF,#FFFFFF);
+    background:linear-gradient(
+        135deg,
+        #EAF6FF,
+        #FFFFFF
+    );
     color:#123B63;
     padding:25px;
     border-radius:22px;
@@ -127,13 +77,22 @@ h1, h2, h3, p, label {
 }
 
 .stButton button {
-    background:linear-gradient(90deg,#B7E5FF,#FFFFFF);
+    background:linear-gradient(
+        90deg,
+        #B7E5FF,
+        #FFFFFF
+    );
     color:#123B63;
     border-radius:15px;
     border:2px solid #A7DFFF;
     font-weight:bold;
     width:100%;
     padding:10px;
+}
+
+.stButton button:hover {
+    background:#80CFFF;
+    color:#071A36;
 }
 
 .tree-title {
@@ -144,14 +103,22 @@ h1, h2, h3, p, label {
 }
 
 .tree-background {
-    background:linear-gradient(180deg,#102C32,#163F37);
+    background:linear-gradient(
+        180deg,
+        #102C32,
+        #163F37
+    );
     border-radius:22px;
     padding:20px 8px;
     margin-top:15px;
 }
 
 .wish-card {
-    background:linear-gradient(135deg,#245746,#38785A);
+    background:linear-gradient(
+        135deg,
+        #245746,
+        #38785A
+    );
     border:2px solid #A9D8B5;
     color:white;
     border-radius:18px;
@@ -337,6 +304,7 @@ elif menu == "💌 Winter Message":
         if name.strip():
 
             st.session_state.message = random.choice(messages)
+
             st.session_state.message_name = name.strip()
 
         else:
@@ -401,14 +369,7 @@ elif menu == "🌟 Winter Wish Tree":
 
     if st.button("Add My Wish to the Tree 🌲"):
 
-        if not database_connected:
-
-            st.error(
-                "Mungojnë SUPABASE_URL ose SUPABASE_KEY "
-                "te Streamlit Cloud Secrets."
-            )
-
-        elif not guest_name.strip() or not wish.strip():
+        if not guest_name.strip() or not wish.strip():
 
             st.warning(
                 "Ju lutem plotësoni emrin dhe dëshirën!"
@@ -420,116 +381,102 @@ elif menu == "🌟 Winter Wish Tree":
 
         else:
 
-            try:
+            st.session_state.wishes.append(
+                wish.strip()
+            )
 
-                save_wish(
-                    guest_name.strip(),
-                    wish.strip()
-                )
+            st.session_state.wish_text = ""
 
-                st.success(
-                    "Dëshira juaj u shtua në pemën magjike! 💙"
-                )
+            st.success(
+                "Dëshira juaj u shtua në pemën magjike! 💙"
+            )
 
-                st.session_state.wish_text = ""
-
-                st.rerun()
-
-            except requests.RequestException:
-
-                st.error(
-                    "Dëshira nuk u ruajt. Kontrolloni "
-                    "lidhjen me databazën dhe provoni përsëri."
-                )
+            st.balloons()
 
     st.divider()
 
+    # ======================================
+    # WINTER WISH TREE DISPLAY
+    # ======================================
+
     st.markdown("""
-    <div class="tree-background">
-
-        <div class="tree-title">
-            ⭐ OUR MAGICAL TREE ⭐
-        </div>
-
-        <p style="text-align:center;color:white">
-            A tree full of dreams and beautiful wishes!
-        </p>
-
+    <div class="tree-title">
+        ⭐ OUR MAGICAL TREE ⭐
     </div>
     """, unsafe_allow_html=True)
 
-    if database_connected:
+    if not st.session_state.wishes:
 
-        try:
+        st.markdown("""
+        <div class="tree-background">
 
-            wishes = get_wishes()
+            <p style="text-align:center;color:white">
+            🌲 Be the first to add a wish! 🌲
+            </p>
 
-            if not wishes:
+        </div>
+        """, unsafe_allow_html=True)
 
-                st.info(
-                    "🌲 Be the first to add a wish!"
-                )
+    else:
 
-            else:
+        st.markdown("""
+        <div class="tree-background">
 
-                st.markdown("""
-                <div style="
-                    text-align:center;
-                    font-size:35px;
-                ">
-                    ⭐
+            <div style="
+                text-align:center;
+                font-size:35px;
+            ">
+                ⭐
+            </div>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+        for i, item in enumerate(st.session_state.wishes):
+
+            width = min(96, 45 + i * 5)
+
+            safe_wish = html.escape(item)
+
+            st.markdown(f"""
+
+            <div class="wish-card"
+                 style="width:{width}%">
+
+                <div class="wish-text">
+                    ❄️ {safe_wish} ❄️
                 </div>
-                """, unsafe_allow_html=True)
 
-                for i, item in enumerate(wishes):
-
-                    width = min(96, 45 + i * 5)
-
-                    safe_wish = html.escape(
-                        item["wish"]
-                    )
-
-                    st.markdown(f"""
-
-                    <div class="wish-card"
-                         style="width:{width}%">
-
-                        <div class="wish-text">
-                            ❄️ {safe_wish} ❄️
-                        </div>
-
-                        <div style="color:#D9F3E1;margin-top:7px">
-                            ✨
-                        </div>
-
-                    </div>
-
-                    """, unsafe_allow_html=True)
-
-                st.markdown("""
                 <div style="
-                    text-align:center;
-                    font-size:50px;
+                    color:#D9F3E1;
+                    margin-top:7px;
                 ">
-                    🌲
+                    ✨
                 </div>
-                """, unsafe_allow_html=True)
 
-                st.markdown(f"""
-                <p style="
-                    text-align:center;
-                    color:white;
-                ">
-                    {len(wishes)} beautiful wishes! 💙
-                </p>
-                """, unsafe_allow_html=True)
+            </div>
 
-        except requests.RequestException:
+            """, unsafe_allow_html=True)
 
-            st.error(
-                "Nuk mund të ngarkohen dëshirat. "
-                "Kontrolloni konfigurimin e databazës."
-            )
+        st.markdown("""
+        <div style="
+            text-align:center;
+            font-size:50px;
+        ">
+            🌲
+        </div>
+
+        <p style="
+            text-align:center;
+            color:white;
+        ">
+            Every wish is a little piece of magic! 💙
+        </p>
+        """, unsafe_allow_html=True)
+
+        st.caption(
+            f"Total wishes: {len(st.session_state.wishes)} 🌟"
+        )
 
 # ==========================================
 # FOOTER
@@ -552,4 +499,3 @@ WINTER SHOW 2026
 
 </div>
 """, unsafe_allow_html=True)
-
