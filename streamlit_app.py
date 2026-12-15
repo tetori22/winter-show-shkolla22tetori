@@ -21,6 +21,12 @@ st.set_page_config(
 if "wishes" not in st.session_state:
     st.session_state.wishes = []
 
+if "message" not in st.session_state:
+    st.session_state.message = None
+
+if "message_name" not in st.session_state:
+    st.session_state.message_name = ""
+
 # ==========================================
 # DESIGN
 # ==========================================
@@ -276,7 +282,7 @@ elif menu == "💌 Winter Message":
 
     name = st.text_input(
         "Emri juaj:",
-        key="message_name"
+        key="message_name_input"
     )
 
     messages = [
@@ -304,14 +310,13 @@ elif menu == "💌 Winter Message":
         if name.strip():
 
             st.session_state.message = random.choice(messages)
-
             st.session_state.message_name = name.strip()
 
         else:
 
             st.warning("Ju lutem shkruani emrin!")
 
-    if "message" in st.session_state:
+    if st.session_state.message:
 
         safe_name = html.escape(
             st.session_state.message_name
@@ -381,17 +386,19 @@ elif menu == "🌟 Winter Wish Tree":
 
         else:
 
+            # Add only the wish, never the name
             st.session_state.wishes.append(
                 wish.strip()
             )
-
-            st.session_state.wish_text = ""
 
             st.success(
                 "Dëshira juaj u shtua në pemën magjike! 💙"
             )
 
-            st.balloons()
+            # Clear the text area safely
+            st.session_state.wish_text = ""
+
+            st.rerun()
 
     st.divider()
 
@@ -400,35 +407,35 @@ elif menu == "🌟 Winter Wish Tree":
     # ======================================
 
     st.markdown("""
-    <div class="tree-title">
-        ⭐ OUR MAGICAL TREE ⭐
-    </div>
+    <div class="tree-background">
+
+        <div class="tree-title">
+            ⭐ OUR MAGICAL TREE ⭐
+        </div>
+
+        <p style="text-align:center;color:white">
+            A tree full of dreams and beautiful wishes!
+        </p>
+
     """, unsafe_allow_html=True)
 
     if not st.session_state.wishes:
 
         st.markdown("""
-        <div class="tree-background">
-
-            <p style="text-align:center;color:white">
+        <p style="text-align:center;color:white">
             🌲 Be the first to add a wish! 🌲
-            </p>
-
-        </div>
-        """, unsafe_allow_html=True)
+        </p>
+        """)
 
     else:
 
         st.markdown("""
-        <div class="tree-background">
-
-            <div style="
-                text-align:center;
-                font-size:35px;
-            ">
-                ⭐
-            </div>
-
+        <div style="
+            text-align:center;
+            font-size:35px;
+            color:white;
+        ">
+            ⭐
         </div>
         """, unsafe_allow_html=True)
 
@@ -465,7 +472,9 @@ elif menu == "🌟 Winter Wish Tree":
         ">
             🌲
         </div>
+        """, unsafe_allow_html=True)
 
+        st.markdown("""
         <p style="
             text-align:center;
             color:white;
@@ -477,6 +486,8 @@ elif menu == "🌟 Winter Wish Tree":
         st.caption(
             f"Total wishes: {len(st.session_state.wishes)} 🌟"
         )
+
+    st.markdown("</div>", unsafe_allow_html=True)
 
 # ==========================================
 # FOOTER
