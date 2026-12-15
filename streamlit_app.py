@@ -1,68 +1,358 @@
+
 import streamlit as st
+import random
+import streamlit.components.v1 as components
 
-st.set_page_config(page_title="Kartolinë për Mësuesit 🌸")
-st.subheader("🌷Një kartolinë për ty🌷")
+st.set_page_config(
+    page_title="Winter Show 2026 ❄️",
+    page_icon="❄️",
+    layout="centered"
+)
 
-# Fjalori me urime për secilin mësues
-urime_mesuesve = {
-    "Egla": "E dashur mësuese Egla! Urime për 7 Marsin! Ju falënderojmë që na hapni botën e librave dhe na mësoni të mendojmë thellë. 🌹",
-    "Majlinda": "E dashur mësuese Majlinda! Gëzuar Ditën e Mësuesit! Me durimin dhe përkushtimin tuaj na frymëzoni çdo ditë. 🌷",
-    "Erida": "E dashur mësuese Erida! Gëzuar 7 Marsin! Faleminderit që na mësoni të duam gjuhën dhe letërsinë dhe të shprehemi bukur me fjalë. 🌸",
-    "Luiza": "E dashur mësuese Liza! Gëzuar 7 Marsin! Faleminderit që na mësoni të zgjidhim jo vetëm ushtrime, por edhe sfida. 🌺",
-    "Laura": "E dashur mësuese Laura! Gëzuar 7 Marsin! Ju falënderojmë për durimin dhe përkushtimin tuaj në çdo orë mësimi. 🌻",
-    "Gladiola": "E dashur mësuese Gladiola! Gëzuar 7 Marsin! Faleminderit që na mësoni një nga gjuhët më të rëndësishme në botë. 🌼",
-    "Yllka": "E dashur mësuese Yllka! Urime për Ditën e Mësuesit! Me ju zbulojmë mrekullitë e trupit dhe të botës së gjallë. 💐",
-    "Andon": "Mësues Andoni! Gëzuar 7 Marsin! Ju falënderojmë për frymëzimin dhe kreativitetin që na jepni. 🪻",
-    "Loreta": "E dashur mësuese Loreta! Gëzuar 7 Marsin! Faleminderit që na tregoni bukuritë dhe misteret e botës. 🌺",
-    "Anila": "E dashur mësuese Anila! Gëzuar Ditën e Mësuesit! Me ju, përmes dijes, udhëtojmë në çdo kontinent, kuptojmë më mirë ngjarjet, njerëzit dhe historinë e botës sonë. Falë kontributit dhe përkushtimit tuaj do të kemi çdo ditë cilësi më të mirë në mësimdhenie.  🌹",
-    "Rexhina": "E dashur mësuese Rexhina! Gëzuar 7 Marsin! Faleminderit që na ndihmoni të kuptojmë ligjet e natyrës dhe të universit. 🌷",
-    "Zeni": "E dashur mësuese Zeniu! Gëzuar 7 Marsin! Faleminderit që na motivoni të jemi aktivë dhe të shëndetshëm. 🌸",
-    "Avenir": "E dashur mësuese Aveniri! Gëzuar Ditën e Mësuesit! Me ju sporti bëhet argëtim dhe energji. 🌻",
-    "Andi": "Mësues Andi! Urime për Ditën e Mësuesit! Me ju çdo notë bëhet më e bukur. 🌼",
-    "Irvena": "E dashur mësuese Irvena! Gëzuar 7 Marsin! Faleminderit që na mësoni një gjuhë kaq të bukur si italishtja. 💐",
-    "Aibana": "E dashur mësuese Ajbana! Urime për Ditën e Mësuesit! Me ju çdo fjalë e re bëhet më e lehtë për t’u mësuar. 🪻",
-    "Vojsava": "E dashur mësuese Sava! Gëzuar 7 Marsin! Faleminderit që na mësoni të njohim të kaluarën dhe të kuptojmë më mirë të tashmen. 🌺",
-    "Xheni": "E dashur mësuese Xheni!Gëzuar 7 Marsin! Faleminderit që na mësoni botën e teknologjisë dhe dijet e informatikes.Një mësuese si ju e bën botën më të bukur dhe nxënësit më të lumtur.🌺",
-    "Luljeta": "E nderuar nëndrejtore Luljeta! Gëzuar 7 Marsin! Ju falenderojmë për njohuritë që na jepni në biologji dhe kimi.🌺",
-    "Genta":" E nderuar nëndrejtore Genta! Gëzuar 7 Marsin! Ju falenderojmë për prezencën e ngrohtë që sillni në shkollë.🪻 ",
-    "Arta":"E nderuar Oficere, ju falenderojmë për sigurinë dhe mbështetjen që na jep.💐",
-    "Parashqevi":"E dashur mësuese Parashqevi! Urime për Ditën e Mësuesit! Mirënjohje për gjithçka që bëni me kaq përkushtim.💐",
-    "Margarita":"E dashur mësuese Margarita! Urime për Ditën e Mësuesit! Me ju mësojmë fuqinë e fjalës!🌼",
-    "Albana Hoxha":"E nderuar drejtore Albana! Gëzuar 7 Marsin! Ju falenderojmë për përkushtimin, drejtimin dhe mbështetjen tuaj të vazhdueshme. Falë jush, shkolla jonë është një vend ku dijet, respekti dhe bashkëpunimi rriten çdo ditë.💐",
-    "Albana Agalliu":"Ju falënderojmë për kujdesin, mirëkuptimin dhe mbështetjen që na jepni çdo ditë. Falë jush ndihemi më të dëgjuar, më të kuptuar dhe më të fortë për të përballuar sfidat.🌸",
-    "Arlinda":"Ju falënderojmë për përkujdesjen, mirëkuptimin dhe mbështetjen që na jepni çdo ditë. Me përkushtimin tuaj na ndihmoni të ndihemi më të sigurt dhe të vlerësuar në shkollë. 🌹",
-    "Olta":"Mësuese Olta! Faleminderit që na mësoni një nga gjuhët më të rëndësishme në botë dhe na ndihmoni të hapim dritare të reja drejt dijes dhe komunikimit. 🌹",
-    "Naunkela":"Mësuese Naunkela! Me ju mësojmë një nga gjuhët më të rëndësishme në botë. Mirënjohje për gjithçka që bëni me kaq përkushtim.🌹",
-    "Esmeralda":"Mësuese Esmeralda! Një mësuese si ju e bën botën më të bukur dhe nxënësit më të lumtur!🌹",
-    
+# ---------------- DESIGN ----------------
+
+st.markdown("""
+<style>
+.stApp {
+    background: linear-gradient(180deg, #071A36, #123B63, #DCEEFF);
+    color: white;
 }
+h1, h2, h3, p, label {
+    color: white !important;
+}
+.main-title {
+    text-align:center;
+    font-size:42px;
+    font-weight:900;
+    color:#FFFFFF;
+    text-shadow:0 0 20px #8DD8FF;
+}
+.subtitle {
+    text-align:center;
+    color:#D6EDFF;
+    font-size:18px;
+}
+.winter-card {
+    background:linear-gradient(135deg,#EAF6FF,#FFFFFF);
+    color:#123B63;
+    padding:25px;
+    border-radius:22px;
+    text-align:center;
+    border:3px solid #A7DFFF;
+    box-shadow:0 5px 20px #001B3B;
+    margin:15px 0;
+}
+.winter-card h2, .winter-card p {
+    color:#123B63 !important;
+}
+.stButton button {
+    background:linear-gradient(90deg,#B7E5FF,#FFFFFF);
+    color:#123B63;
+    border-radius:15px;
+    border:2px solid #A7DFFF;
+    font-weight:bold;
+    width:100%;
+}
+.stButton button:hover {
+    background:#80CFFF;
+    color:#071A36;
+}
+</style>
+""", unsafe_allow_html=True)
 
-# Mësuesi shkruan emrin e tij
-emri = st.text_input("Shkruani emrin tuaj (shembull: Valbona)")
+# Efek bore
+components.html("""
+<div id="snow" style="position:fixed;top:0;left:0;
+width:100%;height:100%;pointer-events:none;z-index:9999;"></div>
+<script>
+const snow=document.getElementById("snow");
+for(let i=0;i<65;i++){
+ let s=document.createElement("div");
+ s.innerHTML="❄";
+ s.style.position="absolute";
+ s.style.left=Math.random()*100+"%";
+ s.style.top=Math.random()*100+"%";
+ s.style.color="white";
+ s.style.opacity=Math.random();
+ s.style.fontSize=(10+Math.random()*18)+"px";
+ snow.appendChild(s);
+}
+</script>
+""", height=0)
 
-if st.button("Shfaq Urimin 💌"):
+# ---------------- HEADER ----------------
 
-    if not emri:
-        st.warning("Ju lutem shkruani emrin tuaj.")
-    elif emri not in urime_mesuesve:
-        st.error("Ky mësues nuk punon në shkollën 22 Tetori.")
-    else:
-        urimi_personal = urime_mesuesve[emri]
-        st.balloons()
+st.markdown("""
+<div class="main-title">❄️ WINTER SHOW 2026 ❄️</div>
+<div class="subtitle">✨ A Magical Winter Experience ✨</div>
+<p style="text-align:center">
+Welcome to our winter wonderland! 💙
+</p>
+""", unsafe_allow_html=True)
+
+st.divider()
+
+# ---------------- MENU ----------------
+
+menu = st.radio(
+    "Zgjidhni eksperiencën tuaj:",
+    [
+        "🏠 Home",
+        "💌 Winter Message",
+        "☃️ Winter Quiz",
+        "🌟 Winter Wish Tree",
+        "🔮 Winter Fortune",
+        "📸 Winter Memories"
+    ],
+    horizontal=False
+)
+
+# ---------------- HOME ----------------
+
+if menu == "🏠 Home":
+
+    st.markdown("""
+    <div class="winter-card">
+    <h2>🎄 Welcome, Dear Guest! 🎄</h2>
+    <p>Një mbrëmje magjike, plot emocione,
+    buzëqeshje dhe surpriza ju pret!</p>
+    <h1>✨ Let the magic begin! ✨</h1>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.info("Zgjidhni një nga aktivitetet më sipër dhe bëhuni pjesë e magjisë së dimrit!")
+
+    st.balloons()
+
+# ---------------- WINTER MESSAGE ----------------
+
+elif menu == "💌 Winter Message":
+
+    st.subheader("💌 A Special Message for You")
+
+    name = st.text_input("Shkruani emrin tuaj:")
+
+    messages = [
+        "Ti je një nga yjet që e bëjnë këtë mbrëmje të shkëlqejë! ✨",
+        "Le të jetë ky dimër plot dashuri dhe momente të paharrueshme! ❄️",
+        "Mos ndalo kurrë së ëndërruari. Magjia fillon me ty! 🌟",
+        "Buzëqeshja jote është dhurata më e bukur e kësaj mbrëmjeje! 💙",
+        "Urojmë që çdo dëshirë e zemrës tënde të bëhet realitet! 🎁",
+        "You are the magic of this winter! ☃️"
+    ]
+
+    if st.button("Open My Surprise 💙"):
+        if name.strip():
+            st.session_state.message = random.choice(messages)
+            st.session_state.message_name = name.strip()
+        else:
+            st.warning("Ju lutem shkruani emrin!")
+
+    if "message" in st.session_state:
         st.markdown(f"""
-        <div style="
-            text-align:center;
-            background: linear-gradient(135deg, #d4edda, #e6f7e6);
-            padding:20px;
-            border-radius:20px;
-            border:3px solid #28a745;
-            font-size:20px;
-            box-shadow:0 6px 15px rgba(0,0,0,0.15);
-        ">
-            <h4>🌟 GËZUAR FESTËN! 🌟</h4><br><br>
-            <p><b>{urimi_personal}</b></p><br><br>
-            <p>Me dashuri nga Klubi i Kodimit</p>
-            <p>Shkolla "22 Tetori"</p>
-            
+        <div class="winter-card">
+        <h2>❄️ Dear {st.session_state.message_name} ❄️</h2>
+        <h3>{st.session_state.message}</h3>
+        <p>With love, Winter Show 2026 💙</p>
         </div>
         """, unsafe_allow_html=True)
+
+# ---------------- WINTER QUIZ ----------------
+
+elif menu == "☃️ Winter Quiz":
+
+    st.subheader("☃️ How Much Do You Know About Winter?")
+
+    questions = [
+        {
+            "q":"Cili është muaji i parë i dimrit?",
+            "options":["Dhjetor","Janar","Shkurt"],
+            "answer":"Dhjetor"
+        },
+        {
+            "q":"Cila është ngjyra më e lidhur me borën?",
+            "options":["E kuqe","E bardhë","E gjelbër"],
+            "answer":"E bardhë"
+        },
+        {
+            "q":"Cila kafshë lidhet shpesh me Polin e Veriut?",
+            "options":["Pinguini","Ariu polar","Luani"],
+            "answer":"Ariu polar"
+        },
+        {
+            "q":"Në cilën stinë festohet Krishtlindja?",
+            "options":["Pranverë","Verë","Dimër"],
+            "answer":"Dimër"
+        },
+        {
+            "q":"Çfarë formon uji kur ngrin?",
+            "options":["Akull","Avull","Rërë"],
+            "answer":"Akull"
+        }
+    ]
+
+    if "quiz_submitted" not in st.session_state:
+        st.session_state.quiz_submitted = False
+
+    with st.form("winter_quiz"):
+        player = st.text_input("Emri juaj:")
+
+        answers = []
+
+        for i, q in enumerate(questions):
+            st.markdown(f"**{i+1}. {q['q']}**")
+            ans = st.radio(
+                "Zgjidhni përgjigjen:",
+                q["options"],
+                key=f"question_{i}"
+            )
+            answers.append(ans)
+
+        submit = st.form_submit_button("Submit My Answers ☃️")
+
+    if submit:
+        if not player.strip():
+            st.warning("Shkruani emrin tuaj!")
+        else:
+            score = sum(
+                answers[i] == questions[i]["answer"]
+                for i in range(len(questions))
+            )
+
+            st.session_state.quiz_submitted = True
+            st.session_state.quiz_score = score
+            st.session_state.quiz_player = player
+
+    if st.session_state.quiz_submitted:
+        score = st.session_state.quiz_score
+
+        st.markdown(f"""
+        <div class="winter-card">
+        <h2>🎉 Congratulations {st.session_state.quiz_player}!</h2>
+        <h1>{score}/5 ⭐</h1>
+        <h3>{"Winter Champion! 🏆" if score==5 else "Well Done! ❄️"}</h3>
+        <p>Thank you for playing!</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button("Play Again 🔄"):
+            st.session_state.quiz_submitted = False
+            st.rerun()
+
+# ---------------- WISH TREE ----------------
+
+elif menu == "🌟 Winter Wish Tree":
+
+    st.subheader("🌟 Make a Winter Wish")
+
+    st.write("Çdo dëshirë është një yll që ndriçon këtë mbrëmje!")
+
+    wish_name = st.text_input("Emri juaj:", key="wish_name")
+
+    wish = st.text_area(
+        "Cila është dëshira juaj për vitin e ri?",
+        key="wish_text"
+    )
+
+    if st.button("Add My Wish 🌟"):
+        if wish_name.strip() and wish.strip():
+            if "wishes" not in st.session_state:
+                st.session_state.wishes = []
+
+            st.session_state.wishes.append({
+                "name": wish_name.strip(),
+                "wish": wish.strip()
+            })
+
+            st.success("Dëshira juaj u shtua në pemën tonë magjike! 💙")
+        else:
+            st.warning("Plotësoni emrin dhe dëshirën!")
+
+    st.divider()
+    st.subheader("✨ Our Winter Wish Tree ✨")
+
+    for item in st.session_state.get("wishes", []):
+        st.markdown(f"""
+        <div class="winter-card">
+        <h3>⭐ {item['name']} ⭐</h3>
+        <p>{item['wish']}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+# ---------------- WINTER FORTUNE ----------------
+
+elif menu == "🔮 Winter Fortune":
+
+    st.subheader("🔮 Discover Your Winter Fortune")
+
+    fortunes = [
+        "Një surprizë e bukur po vjen drejt teje! 🎁",
+        "Ky vit do të të sjellë mundësi të reja! 🌟",
+        "Një ëndërr e madhe pret të realizohet! 💙",
+        "Do të takosh njerëz që do të të frymëzojnë! ❄️",
+        "Mos ki frikë të ndjekësh pasionin tënd! ✨",
+        "Lumturia gjendet në momentet e vogla! ☃️",
+        "Një aventurë e paharrueshme të pret! 🌈"
+    ]
+
+    if st.button("Reveal My Fortune ✨"):
+        st.session_state.fortune = random.choice(fortunes)
+
+    if "fortune" in st.session_state:
+        st.markdown(f"""
+        <div class="winter-card">
+        <h1>🔮 YOUR WINTER FORTUNE 🔮</h1>
+        <h2>{st.session_state.fortune}</h2>
+        </div>
+        """, unsafe_allow_html=True)
+
+# ---------------- WINTER MEMORIES ----------------
+
+elif menu == "📸 Winter Memories":
+
+    st.subheader("📸 Leave a Winter Memory")
+
+    memory_name = st.text_input("Emri juaj:", key="memory_name")
+
+    memory = st.text_area(
+        "Shkruani një dedikim ose kujtim nga kjo mbrëmje:",
+        key="memory_text"
+    )
+
+    if st.button("Share My Memory 💙"):
+        if memory_name.strip() and memory.strip():
+
+            if "memories" not in st.session_state:
+                st.session_state.memories = []
+
+            st.session_state.memories.append({
+                "name":memory_name.strip(),
+                "text":memory.strip()
+            })
+
+            st.success("Faleminderit që ndatë kujtimin tuaj! 💙")
+        else:
+            st.warning("Plotësoni të dyja fushat!")
+
+    st.divider()
+    st.subheader("💙 Memories of Our Winter Show")
+
+    for item in st.session_state.get("memories", []):
+        st.markdown(f"""
+        <div class="winter-card">
+        <h3>💌 {item['name']}</h3>
+        <p>{item['text']}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+# ---------------- FOOTER ----------------
+
+st.divider()
+
+st.markdown("""
+<p style="text-align:center">
+❄️ Made with ❤️ by the Coding Club ❄️<br>
+WINTER SHOW 2026<br>
+✨ Let the magic stay with us! ✨
+</p>
+""", unsafe_allow_html=True)
