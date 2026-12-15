@@ -2,8 +2,8 @@
 import streamlit as st
 import random
 import html
+import requests
 import streamlit.components.v1 as components
-from supabase import create_client
 
 # ==========================================
 # CONFIGURATION
@@ -15,20 +15,65 @@ st.set_page_config(
     layout="centered"
 )
 
-# DATABASE CONNECTION
-@st.cache_resource
-def connect_database():
-    return create_client(
-        st.secrets["SUPABASE_URL"],
-        st.secrets["SUPABASE_KEY"]
-    )
+# ==========================================
+# DATABASE CONNECTION - SUPABASE REST API
+# ==========================================
 
 try:
-    supabase = connect_database()
+    SUPABASE_URL = st.secrets["SUPABASE_URL"].rstrip("/")
+    SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
+
+    HEADERS = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": f"Bearer {SUPABASE_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+    }
+
+    DATABASE_URL = f"{SUPABASE_URL}/rest/v1/winter_wishes"
+
     database_connected = True
+
 except Exception:
-    supabase = None
     database_connected = False
+    DATABASE_URL = ""
+    HEADERS = {}
+
+# ==========================================
+# DATABASE FUNCTIONS
+# ==========================================
+
+def save_wish(name, wish):
+
+    response = requests.post(
+        DATABASE_URL,
+        headers=HEADERS,
+        json={
+            "guest_name": name,
+            "wish": wish
+        },
+        timeout=15
+    )
+
+    response.raise_for_status()
+    return True
+
+
+def get_wishes():
+
+    response = requests.get(
+        DATABASE_URL,
+        headers=HEADERS,
+        params={
+            "select": "id,wish",
+            "order": "created_at.asc"
+        },
+        timeout=15
+    )
+
+    response.raise_for_status()
+    return response.json()
+
 
 # ==========================================
 # DESIGN
@@ -65,11 +110,7 @@ h1, h2, h3, p, label {
 }
 
 .winter-card {
-    background:linear-gradient(
-        135deg,
-        #EAF6FF,
-        #FFFFFF
-    );
+    background:linear-gradient(135deg,#EAF6FF,#FFFFFF);
     color:#123B63;
     padding:25px;
     border-radius:22px;
@@ -86,22 +127,13 @@ h1, h2, h3, p, label {
 }
 
 .stButton button {
-    background:linear-gradient(
-        90deg,
-        #B7E5FF,
-        #FFFFFF
-    );
+    background:linear-gradient(90deg,#B7E5FF,#FFFFFF);
     color:#123B63;
     border-radius:15px;
     border:2px solid #A7DFFF;
     font-weight:bold;
     width:100%;
     padding:10px;
-}
-
-.stButton button:hover {
-    background:#80CFFF;
-    color:#071A36;
 }
 
 .tree-title {
@@ -112,22 +144,14 @@ h1, h2, h3, p, label {
 }
 
 .tree-background {
-    background:linear-gradient(
-        180deg,
-        #102C32,
-        #163F37
-    );
+    background:linear-gradient(180deg,#102C32,#163F37);
     border-radius:22px;
     padding:20px 8px;
     margin-top:15px;
 }
 
 .wish-card {
-    background:linear-gradient(
-        135deg,
-        #245746,
-        #38785A
-    );
+    background:linear-gradient(135deg,#245746,#38785A);
     border:2px solid #A9D8B5;
     color:white;
     border-radius:18px;
@@ -212,12 +236,6 @@ Welcome to our winter wonderland! 💙
 """, unsafe_allow_html=True)
 
 st.divider()
-
-if not database_connected:
-    st.error(
-        "Lidhja me databazën dështoi. "
-        "Kontrolloni konfigurimin e Supabase."
-    )
 
 # ==========================================
 # NAVIGATION
@@ -319,7 +337,6 @@ elif menu == "💌 Winter Message":
         if name.strip():
 
             st.session_state.message = random.choice(messages)
-
             st.session_state.message_name = name.strip()
 
         else:
@@ -386,7 +403,10 @@ elif menu == "🌟 Winter Wish Tree":
 
         if not database_connected:
 
-            st.error("Databaza nuk është e disponueshme.")
+            st.error(
+                "Mungojnë SUPABASE_URL ose SUPABASE_KEY "
+                "te Streamlit Cloud Secrets."
+            )
 
         elif not guest_name.strip() or not wish.strip():
 
@@ -402,13 +422,10 @@ elif menu == "🌟 Winter Wish Tree":
 
             try:
 
-                supabase.table("winter_wishes").insert({
-
-                    "guest_name": guest_name.strip(),
-
-                    "wish": wish.strip()
-
-                }).execute()
+                save_wish(
+                    guest_name.strip(),
+                    wish.strip()
+                )
 
                 st.success(
                     "Dëshira juaj u shtua në pemën magjike! 💙"
@@ -418,15 +435,14 @@ elif menu == "🌟 Winter Wish Tree":
 
                 st.rerun()
 
-            except Exception:
+            except requests.RequestException:
 
                 st.error(
-                    "Dëshira nuk u ruajt. Ju lutem provoni përsëri."
+                    "Dëshira nuk u ruajt. Kontrolloni "
+                    "lidhjen me databazën dhe provoni përsëri."
                 )
 
     st.divider()
-
-    # TREE DISPLAY
 
     st.markdown("""
     <div class="tree-background">
@@ -439,28 +455,20 @@ elif menu == "🌟 Winter Wish Tree":
             A tree full of dreams and beautiful wishes!
         </p>
 
+    </div>
     """, unsafe_allow_html=True)
 
     if database_connected:
 
         try:
 
-            response = (
-                supabase.table("winter_wishes")
-                .select("id, wish")
-                .order("created_at", desc=False)
-                .execute()
-            )
-
-            wishes = response.data
+            wishes = get_wishes()
 
             if not wishes:
 
-                st.markdown("""
-                <p style="text-align:center;color:white">
-                    🌲 Be the first to add a wish!
-                </p>
-                """, unsafe_allow_html=True)
+                st.info(
+                    "🌲 Be the first to add a wish!"
+                )
 
             else:
 
@@ -468,7 +476,6 @@ elif menu == "🌟 Winter Wish Tree":
                 <div style="
                     text-align:center;
                     font-size:35px;
-                    color:white;
                 ">
                     ⭐
                 </div>
@@ -491,10 +498,7 @@ elif menu == "🌟 Winter Wish Tree":
                             ❄️ {safe_wish} ❄️
                         </div>
 
-                        <div style="
-                            color:#D9F3E1;
-                            margin-top:7px;
-                        ">
+                        <div style="color:#D9F3E1;margin-top:7px">
                             ✨
                         </div>
 
@@ -520,13 +524,12 @@ elif menu == "🌟 Winter Wish Tree":
                 </p>
                 """, unsafe_allow_html=True)
 
-        except Exception:
+        except requests.RequestException:
 
             st.error(
-                "Nuk mund të ngarkohen dëshirat nga databaza."
+                "Nuk mund të ngarkohen dëshirat. "
+                "Kontrolloni konfigurimin e databazës."
             )
-
-    st.markdown("</div>", unsafe_allow_html=True)
 
 # ==========================================
 # FOOTER
