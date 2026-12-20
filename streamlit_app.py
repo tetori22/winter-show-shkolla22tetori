@@ -330,5 +330,5 @@ st.markdown('<div class="gold-line"></div>', unsafe_allow_html=True)
 st.markdown(
     '<div class="footer">Me dashuri dhe urimet më të mira,<br>'
     '<strong style="color:#e5d2a7">NXËNËSIT E KLASËS VIII-A</strong><br>'
-    'MAGJIA E FESTAVE 2026</div>', unsafe_allow_html=True,
+    'SHKOLLA 22 TETORI</div>', unsafe_allow_html=True,
 )
