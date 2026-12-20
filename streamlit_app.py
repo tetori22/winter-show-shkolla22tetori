@@ -197,9 +197,6 @@ st.markdown(
 if "desires" not in st.session_state:
     st.session_state.desires = []
 
-if "personal_message" not in st.session_state:
-    st.session_state.personal_message = ""
-
 if "surprise" not in st.session_state:
     st.session_state.surprise = ""
 
@@ -212,200 +209,95 @@ urime_surprize = [
     "Gëzimi i festave ju shoqëroftë gjatë gjithë vitit!"
 ]
 
-# ---------------------- KRYEFAQJA ----------------------
-
 st.markdown('<div class="eyebrow">Një përshëndetje festive nga komuniteti ynë</div>', unsafe_allow_html=True)
 st.markdown('<div class="hero-title">MAGJIA E FESTAVE 2026</div>', unsafe_allow_html=True)
 st.markdown('<div class="hero-subtitle">Një kartolinë digjitale festive</div>', unsafe_allow_html=True)
 st.markdown('<div class="gold-line"></div>', unsafe_allow_html=True)
 
+# Kutia surprizë
+st.markdown('<div class="eyebrow">Një surprizë po të pret</div>', unsafe_allow_html=True)
+st.markdown("<h2 style='text-align:center;'>Kutia magjike e urimeve</h2>", unsafe_allow_html=True)
+st.markdown(
+    '<p class="small-note">Kliko butonin dhe zbulo një mesazh të bukur për festat.</p>',
+    unsafe_allow_html=True,
+)
+
+col1, col2, col3 = st.columns([1, 1.3, 1])
+with col2:
+    st.markdown(
+        "<div style='text-align:center;font-size:7rem;filter:drop-shadow(0 0 22px rgba(226,204,145,.35));'>🎁</div>",
+        unsafe_allow_html=True,
+    )
+    if st.button("✨ Zbulo surprizën", width="stretch"):
+        st.session_state.surprise = random.choice([u for u in urime_surprize if u != st.session_state.surprise])
+
+if st.session_state.surprise:
+    st.markdown(
+        f"""
+        <div class="glass-card" style="text-align:center;margin-top:1.2rem;">
+          <div style="font-size:2rem;">🌟</div>
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.65rem;color:#f5e6c4;line-height:1.5;">
+            {st.session_state.surprise}
+          </p>
+          <div class="author">GËZUAR FESTAT!</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+st.markdown('<div class="gold-line"></div>', unsafe_allow_html=True)
+
+# Pema e dëshirave
+st.markdown('<div class="eyebrow">Çdo dëshirë është një yll</div>', unsafe_allow_html=True)
+st.markdown("<h2 style='text-align:center;'>Pema e dëshirave</h2>", unsafe_allow_html=True)
+st.markdown(
+    '<p class="small-note">Shkruaj një dëshirë të bukur për vitin e ri. Ajo do t’i bashkohet pemës sonë festive.</p>',
+    unsafe_allow_html=True,
+)
+
+with st.form("wish_form", clear_on_submit=True):
+    emri = st.text_input("Emri (opsional)", max_chars=40, placeholder="Shkruaj emrin tënd")
+    deshira = st.text_area("Dëshira jote", max_chars=180, placeholder="Për vitin e ri dëshiroj...")
+    dergo = st.form_submit_button("✨ Shto dëshirën në pemë")
+
+    if dergo:
+        if deshira.strip():
+            st.session_state.desires.append({
+                "name": emri.strip() or "Një mik i festave",
+                "wish": deshira.strip()
+            })
+            st.success("Dëshira jote u vendos në pemën festive!")
+        else:
+            st.warning("Shkruaj një dëshirë përpara se ta dërgosh.")
+
 st.markdown(
     """
-    <div class="glass-card" style="text-align:center;">
-      <div style="font-size:4.6rem;line-height:1.25;filter:drop-shadow(0 0 18px rgba(194,222,255,.35));">
-        ❄️ 🎄 ✨
-      </div>
-      <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:#f5e6c4;margin:.4rem 0;">
-        Gëzuar Festat e Fundvitit!
-      </div>
-      <div style="max-width:720px;margin:0 auto;color:#e4edf8;line-height:1.9;font-size:1rem;">
-        Le të jetë kjo periudhë një kohë gëzimi, mirënjohjeje dhe shprese.
-        Qoftë viti i ri i mbushur me shëndet, dashuri, suksese dhe ëndrra të realizuara.
-        Urojmë që drita e festave të sjellë ngrohtësi në çdo familje dhe buzëqeshje në çdo zemër.
-      </div>
-      <div class="gold-line"></div>
-      <div style="color:#dcecff;font-size:.9rem;letter-spacing:.08em;">ME URIMET MË TË MIRA</div>
-      <div class="author" style="margin-top:.55rem;">NXËNËSIT E KLASËS VIII-A</div>
-      <div class="small-note" style="margin-top:.65rem;">Një dhuratë digjitale për komunitetin tonë arsimor.</div>
+    <div style="text-align:center;font-size:4.8rem;line-height:1.3;
+                filter:drop-shadow(0 0 20px rgba(226,204,145,.3));">
+      ⭐<br>🎄<br>✨
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-st.write("")
-st.markdown(
-    '<p class="small-note">Zgjidhni një nga hapësirat festive më poshtë dhe bëhuni pjesë e magjisë.</p>',
-    unsafe_allow_html=True,
-)
-
-seksioni = st.radio(
-    "Eksploro kartolinën",
-    ["Kartolina festive", "Pema e dëshirave", "Urimi im për ty", "Kutia surprizë"],
-    horizontal=True,
-    label_visibility="collapsed",
-)
-
-st.write("")
-
-# ---------------------- 1. KARTOLINA FESTIVE ----------------------
-
-if seksioni == "Kartolina festive":
-    st.markdown('<div class="eyebrow">Një mesazh për të gjithë</div>', unsafe_allow_html=True)
-    st.markdown("<h2 style='text-align:center;'>Le të ndajmë dritën e festave</h2>", unsafe_allow_html=True)
-    st.markdown(
-        """
-        <div class="glass-card">
-          <p style="font-family:'Cormorant Garamond',serif;font-size:1.45rem;text-align:center;color:#f5e6c4;">
-            Festat janë më të bukura kur magjia ndahet me të gjithë!
-          </p>
-          <p style="text-align:center;line-height:2;">
-            Në këtë fundvit, le të lëmë pas gjithçka që na rëndon dhe të mirëpresim
-            ditë të reja me zemër të hapur. Le të kemi më shumë mirësi, më shumë
-            buzëqeshje dhe më shumë arsye për të qenë pranë njëri-tjetrit.
-          </p>
-          <p style="text-align:center;line-height:2;">
-            Gëzuar Krishtlindjet dhe Vitin e Ri! Paçi shëndet, mbarësi dhe lumturi!
-          </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-# ---------------------- 2. PEMA E DËSHIRAVE ----------------------
-
-elif seksioni == "Pema e dëshirave":
-    st.markdown('<div class="eyebrow">Çdo dëshirë është një yll</div>', unsafe_allow_html=True)
-    st.markdown("<h2 style='text-align:center;'>Pema e dëshirave</h2>", unsafe_allow_html=True)
-    st.markdown(
-        '<p class="small-note">Shkruaj një dëshirë të bukur për vitin e ri. Ajo do t’i bashkohet pemës sonë festive.</p>',
-        unsafe_allow_html=True,
-    )
-
-    with st.form("wish_form", clear_on_submit=True):
-        emri = st.text_input("Emri (opsional)", max_chars=40, placeholder="Shkruaj emrin tënd")
-        deshira = st.text_area("Dëshira jote", max_chars=180, placeholder="Për vitin e ri dëshiroj...")
-        dergo = st.form_submit_button("✨ Shto dëshirën në pemë")
-
-        if dergo:
-            if deshira.strip():
-                st.session_state.desires.append({
-                    "name": emri.strip() or "Një mik i festave",
-                    "wish": deshira.strip()
-                })
-                st.success("Dëshira jote u vendos në pemën festive!")
-            else:
-                st.warning("Shkruaj një dëshirë përpara se ta dërgosh.")
-
-    st.markdown(
-        """
-        <div style="text-align:center;font-size:4.8rem;line-height:1.3;
-                    filter:drop-shadow(0 0 20px rgba(226,204,145,.3));">
-          ⭐<br>🎄<br>✨
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    if st.session_state.desires:
-        st.markdown("### Dëshirat që ndriçojnë pemën tonë")
-        for item in reversed(st.session_state.desires):
-            st.markdown(
-                f"""
-                <div class="glass-card" style="margin-bottom:.7rem;padding:1rem;">
-                  <span class="wish-star">✦</span>
-                  <strong>{escape(item['wish'])}</strong>
-                  <div style="text-align:right;color:#c4d5e8;font-size:.8rem;margin-top:.4rem;">
-                    — {escape(item['name'])}
-                  </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-    else:
-        st.info("Pema pret dëshirën tënde të parë. Bëhu ti ylli i parë!")
-
-# ---------------------- 3. URIMI IM PËR TY ----------------------
-
-elif seksioni == "Urimi im për ty":
-    st.markdown('<div class="eyebrow">Një urim i veçantë</div>', unsafe_allow_html=True)
-    st.markdown("<h2 style='text-align:center;'>Krijo urimin tënd personal</h2>", unsafe_allow_html=True)
-    st.markdown(
-        '<p class="small-note">Shkruaj emrin dhe për kë dëshiron të jetë urimi. Kartolina do të krijojë një përshëndetje të personalizuar.</p>',
-        unsafe_allow_html=True,
-    )
-
-    with st.form("personal_form"):
-        personi = st.text_input("Emri yt", max_chars=40, placeholder="P.sh. Ana")
-        marresi = st.text_input("Për kë është urimi?", max_chars=50, placeholder="P.sh. familjen time")
-        krijo = st.form_submit_button("💌 Krijo urimin")
-
-        if krijo:
-            if personi.strip() and marresi.strip():
-                st.session_state.personal_message = (
-                    f"Me shumë dashuri, {personi.strip()}, "
-                    f"të përcjell urimet më të ngrohta për {marresi.strip()}. "
-                    "Qoftë viti i ri i mbushur me shëndet, paqe, gëzim dhe plot momente të bukura!"
-                )
-            else:
-                st.session_state.personal_message = ""
-                st.warning("Plotëso të dyja fushat për të krijuar urimin.")
-
-    if st.session_state.personal_message:
+if st.session_state.desires:
+    st.markdown("### Dëshirat që ndriçojnë pemën tonë")
+    for item in reversed(st.session_state.desires):
         st.markdown(
             f"""
-            <div class="glass-card" style="margin-top:1rem;text-align:center;">
-              <div style="font-size:2.5rem;">💌 ✨</div>
-              <h3 style="color:#f2dfb5 !important;">Një urim vetëm për ty</h3>
-              <p style="font-size:1.08rem;line-height:2;">{escape(st.session_state.personal_message)}</p>
-              <div class="gold-line"></div>
-              <div class="author">GËZUAR FESTAT!</div>
+            <div class="glass-card" style="margin-bottom:.7rem;padding:1rem;">
+              <span class="wish-star">✦</span>
+              <strong>{escape(item['wish'])}</strong>
+              <div style="text-align:right;color:#c4d5e8;font-size:.8rem;margin-top:.4rem;">
+                — {escape(item['name'])}
+              </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-
-# ---------------------- 4. KUTIA SURPRIZË ----------------------
-
-elif seksioni == "Kutia surprizë":
-    st.markdown('<div class="eyebrow">Një surprizë po të pret</div>', unsafe_allow_html=True)
-    st.markdown("<h2 style='text-align:center;'>Kutia magjike e urimeve</h2>", unsafe_allow_html=True)
-    st.markdown(
-        '<p class="small-note">Kliko butonin dhe zbulo një mesazh të bukur për festat.</p>',
-        unsafe_allow_html=True,
-    )
-
-    col1, col2, col3 = st.columns([1, 1.3, 1])
-    with col2:
-        st.markdown(
-            "<div style='text-align:center;font-size:7rem;filter:drop-shadow(0 0 22px rgba(226,204,145,.35));'>🎁</div>",
-            unsafe_allow_html=True,
-        )
-        if st.button("✨ Zbulo surprizën", width="stretch"):
-            st.session_state.surprise = random.choice([u for u in urime_surprize if u != st.session_state.surprise])
-
-    if st.session_state.surprise:
-        st.markdown(
-            f"""
-            <div class="glass-card" style="text-align:center;margin-top:1.2rem;">
-              <div style="font-size:2rem;">🌟</div>
-              <p style="font-family:'Cormorant Garamond',serif;font-size:1.65rem;color:#f5e6c4;line-height:1.5;">
-                {st.session_state.surprise}
-              </p>
-              <div class="author">GËZUAR FESTAT!</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+else:
+    st.info("Pema pret dëshirën tënde të parë. Bëhu ti ylli i parë!")
 
 # ---------------------- FUNDI I FAQES ----------------------
 
