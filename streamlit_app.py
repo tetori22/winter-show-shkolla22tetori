@@ -1,6 +1,6 @@
-       import random
+import random
 import streamlit as st
-import streamlit.components.v1 as components
+from html import escape
 
 # ==========================================================
 # MAGJIA E FESTAVE 2026
@@ -158,7 +158,7 @@ st.markdown(
 )
 
 # Animacioni i borës (HTML/CSS i pavarur)
-components.html(
+st.markdown(
     """
     <style>
       .snow-layer {
@@ -189,8 +189,7 @@ components.html(
       <span class="flake" style="left:96%;font-size:18px;animation-duration:17s;animation-delay:-13s">✧</span>
     </div>
     """,
-    height=0,
-    scrolling=False,
+    unsafe_allow_html=True,
 )
 
 # ---------------------- TË DHËNAT ----------------------
@@ -324,9 +323,9 @@ elif seksioni == "Pema e dëshirave":
                 f"""
                 <div class="glass-card" style="margin-bottom:.7rem;padding:1rem;">
                   <span class="wish-star">✦</span>
-                  <strong>{item['wish']}</strong>
+                  <strong>{escape(item['wish'])}</strong>
                   <div style="text-align:right;color:#c4d5e8;font-size:.8rem;margin-top:.4rem;">
-                    — {item['name']}
+                    — {escape(item['name'])}
                   </div>
                 </div>
                 """,
@@ -358,6 +357,7 @@ elif seksioni == "Urimi im për ty":
                     "Qoftë viti i ri i mbushur me shëndet, paqe, gëzim dhe plot momente të bukura!"
                 )
             else:
+                st.session_state.personal_message = ""
                 st.warning("Plotëso të dyja fushat për të krijuar urimin.")
 
     if st.session_state.personal_message:
@@ -366,7 +366,7 @@ elif seksioni == "Urimi im për ty":
             <div class="glass-card" style="margin-top:1rem;text-align:center;">
               <div style="font-size:2.5rem;">💌 ✨</div>
               <h3 style="color:#f2dfb5 !important;">Një urim vetëm për ty</h3>
-              <p style="font-size:1.08rem;line-height:2;">{st.session_state.personal_message}</p>
+              <p style="font-size:1.08rem;line-height:2;">{escape(st.session_state.personal_message)}</p>
               <div class="gold-line"></div>
               <div class="author">GËZUAR FESTAT!</div>
             </div>
@@ -390,8 +390,8 @@ elif seksioni == "Kutia surprizë":
             "<div style='text-align:center;font-size:7rem;filter:drop-shadow(0 0 22px rgba(226,204,145,.35));'>🎁</div>",
             unsafe_allow_html=True,
         )
-        if st.button("✨ Zbulo surprizën", use_container_width=True):
-            st.session_state.surprise = random.choice(urime_surprize)
+        if st.button("✨ Zbulo surprizën", width="stretch"):
+            st.session_state.surprise = random.choice([u for u in urime_surprize if u != st.session_state.surprise])
 
     if st.session_state.surprise:
         st.markdown(
