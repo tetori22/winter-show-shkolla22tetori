@@ -1,4 +1,24 @@
-        st.markdown(
+import random
+import streamlit as st
+import streamlit.components.v1 as components
+
+# ==========================================================
+# MAGJIA E FESTAVE 2026
+# Kartolinë digjitale festive nga nxënësit e klasës VIII-A
+# ==========================================================
+
+st.set_page_config(
+    page_title="Magjia e Festave 2026",
+    page_icon="❄️",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+# ---------------------- STILI VIZUAL ----------------------
+
+
+
+st.markdown(
             "<div style='text-align:center;font-size:7rem;filter:drop-shadow(0 0 22px rgba(226,204,145,.35));'>🎁</div>",
             unsafe_allow_html=True,
         )
